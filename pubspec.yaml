@@ -20,7 +20,7 @@ dependencies:
   geolocator: ^14.0.2
   url_launcher: ^6.3.2
   url_strategy: ^0.3.0
-  flutter_local_notifications: ^20.1.0
+  flutter_local_notifications: ^22.3.0
   path_provider: ^2.1.5
   vibration: ^3.2.0
   shimmer: ^3.0.0
