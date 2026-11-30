@@ -27,8 +27,7 @@
        android:label="Quick eBazaar Delivery"
        android:requestLegacyExternalStorage="true"
        android:usesCleartextTraffic="false"
-       android:icon="@mipmap/ic_launcher"
-       android:extractNativeLibs="true">
+       android:icon="@mipmap/ic_launcher">
        <meta-data android:name="com.google.android.geo.API_KEY" android:value="AIzaSyA_usa-2matJnaEuxFvNag8qhXL51w4vJM"/>
 
        <provider
