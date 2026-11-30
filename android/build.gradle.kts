@@ -1,3 +1,9 @@
+import com.android.build.gradle.BaseExtension
+import org.gradle.api.file.Directory
+import org.gradle.api.tasks.Delete
+import org.jetbrains.kotlin.gradle.dsl.JvmTarget
+import org.jetbrains.kotlin.gradle.tasks.KotlinCompile
+
 allprojects {
     repositories {
         google()
@@ -14,6 +20,24 @@ subprojects {
 }
 subprojects {
     project.evaluationDependsOn(":app")
+}
+
+// Force compileSdk 36 on all Android modules (plugins like flutter_keyboard_visibility ship with 31).
+subprojects {
+    if (!state.executed) {
+        afterEvaluate {
+            extensions.findByType(BaseExtension::class.java)?.apply {
+                compileSdkVersion(36)
+            }
+            extensions.findByType(BaseExtension::class.java)?.compileOptions {
+                sourceCompatibility = JavaVersion.VERSION_17
+                targetCompatibility = JavaVersion.VERSION_17
+            }
+        }
+    }
+    tasks.withType<KotlinCompile>().configureEach {
+        compilerOptions { jvmTarget.set(JvmTarget.JVM_17) }
+    }
 }
 
 tasks.register<Delete>("clean") {
