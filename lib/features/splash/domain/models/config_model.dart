@@ -186,14 +186,25 @@ class ConfigModel {
     }
     _currencySymbolPosition = json['currency_symbol_position'];
     // _maintenanceMode = json['maintenance_mode'];
-    _language = json['language'].cast<String>();
+    if (json['language'] != null) {
+      _language = [];
+      for (final v in json['language'] as List) {
+        if (v is String) {
+          _language!.add(v);
+        } else if (v is Map && v['code'] != null) {
+          _language!.add(v['code'].toString());
+        }
+      }
+    }
     if (json['colors'] != null) {
       _colors = [];
       json['colors'].forEach((v) {_colors!.add(Colors.fromJson(v));
       });
     }
 
-    _unit = json['unit'].cast<String>();
+    if (json['unit'] != null) {
+      _unit = json['unit'].cast<String>();
+    }
     _shippingMethod = json['shipping_method'];
     _currencyModel = json['currency_model'];
     _emailVerification = json['email_verification'];
@@ -229,7 +240,7 @@ class ConfigModel {
         orderVerification = int.parse(json['order_verification'].toString());
       }
     }
-    _mapApiStatus = int.parse(json['map_api_status'].toString());
+    _mapApiStatus = int.tryParse(json['map_api_status']?.toString() ?? '') ?? 0;
 
     defaultLocation = json['default_location'] != null
         ? DefaultLocation.fromJson(json['default_location'])

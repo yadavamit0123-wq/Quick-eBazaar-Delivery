@@ -39,21 +39,37 @@ class SplashController extends GetxController implements GetxService {
     Response response = await splashServiceInterface.getConfigData();
     bool isSuccess = false;
     if(response.statusCode == 200) {
-      _configModel = ConfigModel.fromJson(response.body);
-      _baseUrls = ConfigModel.fromJson(response.body).baseUrls;
-      String? currencyCode = splashServiceInterface.getCurrency();
-      for(CurrencyList currencyList in _configModel!.currencyList!) {
-        if(currencyList.id == _configModel!.systemDefaultCurrency) {
-          if(currencyCode == null || currencyCode.isEmpty) {
-            currencyCode = currencyList.code;
+      try {
+        final body = response.body;
+        if (body is! Map<String, dynamic>) {
+          isSuccess = false;
+          update();
+          return isSuccess;
+        }
+        _configModel = ConfigModel.fromJson(body);
+        _baseUrls = _configModel?.baseUrls;
+        String? currencyCode = splashServiceInterface.getCurrency();
+        final currencies = _configModel?.currencyList;
+        if (currencies != null) {
+          for (final currencyList in currencies) {
+            if (currencyList.id == _configModel!.systemDefaultCurrency) {
+              if (currencyCode == null || currencyCode.isEmpty) {
+                currencyCode = currencyList.code;
+              }
+              _defaultCurrency = currencyList;
+            }
+            if (currencyList.code == 'USD') {
+              _usdCurrency = currencyList;
+            }
           }
-          _defaultCurrency = currencyList;
+          getCurrencyData(currencyCode);
         }
-        if(currencyList.code == 'USD') {
-          _usdCurrency = currencyList;
-        }
+      } catch (e, st) {
+        debugPrint('getConfigData parse failed: $e\n$st');
+        isSuccess = false;
+        update();
+        return isSuccess;
       }
-      getCurrencyData(currencyCode);
       if(_configModel?.maintenanceModeData?.maintenanceStatus == 0){
         if(_configModel?.maintenanceModeData?.selectedMaintenanceSystem?.deliverymanApp == 1 ) {
           if(_configModel?.maintenanceModeData?.maintenanceTypeAndDuration?.maintenanceDuration == 'customize'){
@@ -96,7 +112,9 @@ class SplashController extends GetxController implements GetxService {
 
 
   void getCurrencyData(String? currencyCode) {
-    for (var currency in _configModel!.currencyList!) {
+    final list = _configModel?.currencyList;
+    if (list == null) return;
+    for (var currency in list) {
       if(currencyCode == currency.code) {
         _myCurrency = currency;
         _currencyIndex = _configModel!.currencyList!.indexOf(currency);

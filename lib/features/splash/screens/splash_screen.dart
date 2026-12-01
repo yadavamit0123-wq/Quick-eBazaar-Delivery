@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:io';
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:sixvalley_delivery_boy/features/auth/controllers/auth_controller.dart';
@@ -63,6 +64,11 @@ class _SplashScreenState extends State<SplashScreen> {
   void _route() {
     bool showIntro = Get.find<SplashController>().showIntro() ?? false;
     Get.find<SplashController>().getConfigData().then((isSuccess) async {
+      try {
+      if(!isSuccess) {
+        _goToAuthAfterSplash(showIntro);
+        return;
+      }
       if(Get.find<AuthController>().isLoggedIn()) {
         await Get.find<ProfileController>().getProfile();
       }
@@ -149,6 +155,27 @@ class _SplashScreenState extends State<SplashScreen> {
 
 
         });
+      }
+      } catch (e, st) {
+        debugPrint('Splash routing failed: $e\n$st');
+        _goToAuthAfterSplash(showIntro);
+      }
+    }).catchError((e, st) {
+      debugPrint('getConfigData failed: $e\n$st');
+      _goToAuthAfterSplash(showIntro);
+    });
+  }
+
+  void _goToAuthAfterSplash(bool showIntro) {
+    if (!mounted) return;
+    Timer(const Duration(milliseconds: 500), () {
+      if (!mounted) return;
+      if (Get.find<AuthController>().isLoggedIn()) {
+        Get.offAll(() => const DashboardScreen(pageIndex: 0));
+      } else if (showIntro) {
+        Get.offAll(const OnBoardingScreen());
+      } else {
+        Get.offAll(const LoginScreen());
       }
     });
   }
