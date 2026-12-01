@@ -34,14 +34,21 @@ class SplashScreen extends StatefulWidget {
 
 class _SplashScreenState extends State<SplashScreen> {
   final GlobalKey<ScaffoldState> _globalKey = GlobalKey();
-  late StreamSubscription<ConnectivityResult> _onConnectivityChanged;
+  StreamSubscription<List<ConnectivityResult>>? _onConnectivityChanged;
 
   @override
   void initState() {
     super.initState();
 
-    FirebaseMessaging.instance.subscribeToTopic(AppConstants.topic);
-    FirebaseMessaging.instance.subscribeToTopic(AppConstants.maintenanceModeTopic);
+    _initSplash();
+  }
+
+  Future<void> _initSplash() async {
+    try {
+      await FirebaseMessaging.instance.subscribeToTopic(AppConstants.topic);
+      await FirebaseMessaging.instance.subscribeToTopic(AppConstants.maintenanceModeTopic);
+    } catch (_) {}
+    _onConnectivityChanged = Connectivity().onConnectivityChanged.listen((_) {});
     NetworkInfo.checkConnectivity(context);
     Get.find<SplashController>().initSharedData();
     _route();
@@ -49,8 +56,8 @@ class _SplashScreenState extends State<SplashScreen> {
 
   @override
   void dispose() {
+    _onConnectivityChanged?.cancel();
     super.dispose();
-    _onConnectivityChanged.cancel();
   }
 
   void _route() {
@@ -63,17 +70,21 @@ class _SplashScreenState extends State<SplashScreen> {
         Get.find<SplashController>().getBusinessPagesList('default');
         final config = Get.find<SplashController>().configModel;
 
-        String? minimumVersion = "0";
-        DeliveryManAppVersionControl? appVersion = config?.deliveryManAppVersionControl;
-        if(Platform.isAndroid) {
+        String minimumVersion = '0';
+        final DeliveryManAppVersionControl? appVersion = config?.deliveryManAppVersionControl;
+        if (Platform.isAndroid) {
           minimumVersion = appVersion?.forAndroid.version ?? '0';
-        } else if(Platform.isIOS) {
+        } else if (Platform.isIOS) {
           minimumVersion = appVersion?.forIos.version ?? '0';
+        }
+        if (minimumVersion.isEmpty) {
+          minimumVersion = '0';
         }
 
         Timer(const Duration(seconds: 1), () async {
+          if (!mounted) return;
 
-          if(compareVersions(minimumVersion!, AppConstants.appVersion) == 1) {
+          if (compareVersions(minimumVersion, AppConstants.appVersion) == 1) {
             Navigator.of(Get.context!).pushReplacement(MaterialPageRoute(builder: (_) => const UpdateScreen()));
           } else if( config?.maintenanceModeData?.maintenanceStatus == 1 && config?.maintenanceModeData?.selectedMaintenanceSystem?.deliverymanApp == 1) {
             Navigator.of(Get.context!).pushReplacement(MaterialPageRoute(

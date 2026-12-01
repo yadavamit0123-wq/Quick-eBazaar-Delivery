@@ -919,8 +919,12 @@ class DeliveryManAppVersionControl {
 
   factory DeliveryManAppVersionControl.fromJson(Map<String, dynamic> json) {
     return DeliveryManAppVersionControl(
-      forAndroid: AppVersion.fromJson(json['for_android']),
-      forIos: AppVersion.fromJson(json['for_ios']),
+      forAndroid: json['for_android'] != null
+          ? AppVersion.fromJson(json['for_android'])
+          : AppVersion(status: 0, version: '0', link: ''),
+      forIos: json['for_ios'] != null
+          ? AppVersion.fromJson(json['for_ios'])
+          : AppVersion(status: 0, version: '0', link: ''),
     );
   }
 

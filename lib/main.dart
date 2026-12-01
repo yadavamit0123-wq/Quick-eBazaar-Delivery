@@ -25,25 +25,38 @@ late AndroidNotificationChannel channel;
 
 
 Future<void> main() async {
-  setPathUrlStrategy();
   WidgetsFlutterBinding.ensureInitialized();
 
-  if (Firebase.apps.isEmpty) {
-    await Firebase.initializeApp();
+  if (kIsWeb) {
+    setPathUrlStrategy();
   }
 
-  await FlutterDownloader.initialize(
-    debug: kDebugMode,
-    ignoreSsl: kDebugMode,
-  );
-
-
-
-  if(defaultTargetPlatform == TargetPlatform.android) {
-    await FirebaseMessaging.instance.requestPermission();
+  try {
+    if (Firebase.apps.isEmpty) {
+      await Firebase.initializeApp();
+    }
+  } catch (e, st) {
+    if (kDebugMode) {
+      debugPrint('Firebase init failed: $e\n$st');
+    }
   }
 
+  try {
+    await FlutterDownloader.initialize(
+      debug: kDebugMode,
+      ignoreSsl: kDebugMode,
+    );
+  } catch (e) {
+    if (kDebugMode) {
+      debugPrint('FlutterDownloader init failed: $e');
+    }
+  }
 
+  if (defaultTargetPlatform == TargetPlatform.iOS) {
+    try {
+      await FirebaseMessaging.instance.requestPermission();
+    } catch (_) {}
+  }
 
   Map<String, Map<String, String>> languages = await di.init();
 
@@ -90,8 +103,14 @@ class MyApp extends StatelessWidget {
             home: SplashScreen(body: body),
             defaultTransition: Transition.topLevel,
             transitionDuration: const Duration(milliseconds: 500),
-              builder:(context,child) {
-                return MediaQuery(data: MediaQuery.of(context).copyWith(textScaler: TextScaler.noScaling), child: SafeArea(top: false, child: child!));
+              builder: (context, child) {
+                if (child == null) {
+                  return const SizedBox.shrink();
+                }
+                return MediaQuery(
+                  data: MediaQuery.of(context).copyWith(textScaler: TextScaler.noScaling),
+                  child: SafeArea(top: false, child: child),
+                );
               }
           );
         });
