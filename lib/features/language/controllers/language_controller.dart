@@ -8,7 +8,12 @@ import 'package:sixvalley_delivery_boy/utill/app_constants.dart';
 class LanguageController extends GetxController implements GetxService {
   final SharedPreferences sharedPreferences;
   LanguageController({required this.sharedPreferences}){
-    initializeAllLanguages(Get.context!);
+    final ctx = Get.context;
+    if (ctx != null) {
+      initializeAllLanguages(ctx);
+    } else {
+      _languages = AppConstants.languages;
+    }
   }
 
   int? _selectIndex = 0;

@@ -14,7 +14,7 @@ class RiderController extends GetxController implements GetxService {
   final RiderRepository riderRepo;
   RiderController({required this.riderRepo});
 
-  double _persistentContentHeight = Get.context!.width<= 400? 220 :260;
+  double _persistentContentHeight = 260;
   double get persistentContentHeight => _persistentContentHeight;
 
   final List<LatLng> _latLngList = [const LatLng(23.8376661, 90.3701626),];

@@ -24,6 +24,7 @@ import 'package:sixvalley_delivery_boy/utill/styles.dart';
 import 'package:sixvalley_delivery_boy/features/auth/screens/login_screen.dart';
 import 'package:sixvalley_delivery_boy/features/dashboard/screens/dashboard_screen.dart';
 import 'package:sixvalley_delivery_boy/features/onboard/screens/onboarding_screen.dart';
+import 'package:sixvalley_delivery_boy/main.dart';
 
 class SplashScreen extends StatefulWidget {
   final NotificationBody? body;
@@ -40,14 +41,18 @@ class _SplashScreenState extends State<SplashScreen> {
   @override
   void initState() {
     super.initState();
-
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      initDeliveryLatePlugins();
+    });
     _initSplash();
   }
 
   Future<void> _initSplash() async {
     try {
-      await FirebaseMessaging.instance.subscribeToTopic(AppConstants.topic);
-      await FirebaseMessaging.instance.subscribeToTopic(AppConstants.maintenanceModeTopic);
+      if (hasDefaultFirebase()) {
+        await FirebaseMessaging.instance.subscribeToTopic(AppConstants.topic);
+        await FirebaseMessaging.instance.subscribeToTopic(AppConstants.maintenanceModeTopic);
+      }
     } catch (_) {}
     _onConnectivityChanged = Connectivity().onConnectivityChanged.listen((_) {});
     NetworkInfo.checkConnectivity(context);

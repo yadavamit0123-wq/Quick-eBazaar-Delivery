@@ -24,6 +24,29 @@ import 'helper/notification_helper.dart';
 
 final FlutterLocalNotificationsPlugin flutterLocalNotificationsPlugin = FlutterLocalNotificationsPlugin();
 AndroidNotificationChannel? channel;
+bool _latePluginsReady = false;
+
+bool hasDefaultFirebase() {
+  try {
+    Firebase.app();
+    return true;
+  } catch (_) {
+    return false;
+  }
+}
+
+Future<void> initDeliveryLatePlugins() async {
+  if (_latePluginsReady) return;
+  _latePluginsReady = true;
+  try {
+    await FlutterDownloader.initialize(
+      debug: kDebugMode,
+      ignoreSsl: kDebugMode,
+    );
+  } catch (e) {
+    debugPrint('FlutterDownloader init failed: $e');
+  }
+}
 
 void _guardUncaughtErrors() {
   FlutterError.onError = (details) {
@@ -57,7 +80,7 @@ Future<void> main() async {
               storageBucket: 'quick-ebazaar.firebasestorage.app',
             ),
           );
-        } catch (_) {
+        } finally {
           await Firebase.initializeApp();
         }
       } else {
@@ -68,29 +91,26 @@ Future<void> main() async {
     debugPrint('Firebase init failed: $e\n$st');
   }
 
-  try {
-    await FlutterDownloader.initialize(
-      debug: kDebugMode,
-      ignoreSsl: kDebugMode,
-    );
-  } catch (e) {
-    if (kDebugMode) {
-      debugPrint('FlutterDownloader init failed: $e');
-    }
-  }
-
-  if (defaultTargetPlatform == TargetPlatform.iOS) {
+  if (defaultTargetPlatform == TargetPlatform.iOS && hasDefaultFirebase()) {
     try {
       await FirebaseMessaging.instance.requestPermission();
     } catch (_) {}
   }
 
-  Map<String, Map<String, String>> languages = await di.init();
-
+  late final Map<String, Map<String, String>> languages;
+  try {
+    languages = await di.init();
+  } catch (e, st) {
+    debugPrint('di.init failed: $e\n$st');
+    runApp(const MaterialApp(
+      home: Scaffold(body: Center(child: Text('App failed to start'))),
+    ));
+    return;
+  }
 
   NotificationBody? body;
 
-  if (Firebase.apps.isNotEmpty) {
+  if (hasDefaultFirebase()) {
     try {
       channel = const AndroidNotificationChannel(
         'high_importance_channel',
