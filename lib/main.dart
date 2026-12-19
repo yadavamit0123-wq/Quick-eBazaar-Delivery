@@ -46,6 +46,22 @@ Future<void> initDeliveryLatePlugins() async {
   } catch (e) {
     debugPrint('FlutterDownloader init failed: $e');
   }
+  if (!hasDefaultFirebase()) return;
+  try {
+    channel = const AndroidNotificationChannel(
+      'high_importance_channel',
+      'High Importance Notifications',
+      importance: Importance.high,
+    );
+    await NotificationHelper.initialize(flutterLocalNotificationsPlugin);
+    FirebaseMessaging.onBackgroundMessage(myBackgroundMessageHandler);
+    await flutterLocalNotificationsPlugin
+        .resolvePlatformSpecificImplementation<
+            AndroidFlutterLocalNotificationsPlugin>()
+        ?.createNotificationChannel(channel!);
+  } catch (e) {
+    debugPrint('Notification init failed: $e');
+  }
 }
 
 void _guardUncaughtErrors() {
@@ -112,23 +128,10 @@ Future<void> main() async {
 
   if (hasDefaultFirebase()) {
     try {
-      channel = const AndroidNotificationChannel(
-        'high_importance_channel',
-        'High Importance Notifications',
-        importance: Importance.high,
-      );
       final RemoteMessage? remoteMessage =
           await FirebaseMessaging.instance.getInitialMessage();
       if (remoteMessage != null) {
         body = NotificationBody.fromJson(remoteMessage.data);
-      }
-      await NotificationHelper.initialize(flutterLocalNotificationsPlugin);
-      FirebaseMessaging.onBackgroundMessage(myBackgroundMessageHandler);
-      if (channel != null) {
-        await flutterLocalNotificationsPlugin
-            .resolvePlatformSpecificImplementation<
-                AndroidFlutterLocalNotificationsPlugin>()
-            ?.createNotificationChannel(channel!);
       }
     } catch (_) {}
   }

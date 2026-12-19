@@ -17,14 +17,18 @@ class NetworkInfo {
 
   static void checkConnectivity(BuildContext context) {
     Connectivity().onConnectivityChanged.listen((List<ConnectivityResult> result) {
+      final ctx = Get.context ?? context;
+      if (!ctx.mounted) return;
       if(Get.find<SplashController>().firstTimeConnectionCheck) {
         Get.find<SplashController>().setFirstTimeConnectionCheck(false);
       }else {
         bool isConnected = result.contains(ConnectivityResult.wifi)  || result.contains(ConnectivityResult.mobile);
-        !isConnected ? const SizedBox() : ScaffoldMessenger.of(Get.context!).hideCurrentSnackBar();
-        ScaffoldMessenger.of(Get.context!).showSnackBar(SnackBar(
+        if (isConnected) {
+          ScaffoldMessenger.of(ctx).hideCurrentSnackBar();
+        }
+        ScaffoldMessenger.of(ctx).showSnackBar(SnackBar(
           backgroundColor: !isConnected ? Colors.red : Colors.green,
-          duration: Duration(seconds: !isConnected ? 6000 : 3),
+          duration: const Duration(seconds: 3),
           content: Text(!isConnected ? 'no_connection'.tr : 'connected'.tr,
             textAlign: TextAlign.center,
           ),

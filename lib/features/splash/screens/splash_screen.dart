@@ -96,9 +96,9 @@ class _SplashScreenState extends State<SplashScreen> {
           if (!mounted) return;
 
           if (compareVersions(minimumVersion, AppConstants.appVersion) == 1) {
-            Navigator.of(Get.context!).pushReplacement(MaterialPageRoute(builder: (_) => const UpdateScreen()));
+            Navigator.of(context).pushReplacement(MaterialPageRoute(builder: (_) => const UpdateScreen()));
           } else if( config?.maintenanceModeData?.maintenanceStatus == 1 && config?.maintenanceModeData?.selectedMaintenanceSystem?.deliverymanApp == 1) {
-            Navigator.of(Get.context!).pushReplacement(MaterialPageRoute(
+            Navigator.of(context).pushReplacement(MaterialPageRoute(
               builder: (_) => const MaintenanceScreen(),
               settings: const RouteSettings(name: 'MaintenanceScreen'),
             ));
@@ -144,7 +144,7 @@ class _SplashScreenState extends State<SplashScreen> {
               if (Get.find<AuthController>().isLoggedIn()) {
                 Get.find<AuthController>().updateToken();
                 await Get.find<ProfileController>().getProfile();
-                Navigator.of(Get.context!).pushReplacement(MaterialPageRoute(builder: (_) => const DashboardScreen(pageIndex: 0)));
+                Navigator.of(context).pushReplacement(MaterialPageRoute(builder: (_) => const DashboardScreen(pageIndex: 0)));
               } else {
                 if (showIntro) {
                   Get.offAll(const OnBoardingScreen());

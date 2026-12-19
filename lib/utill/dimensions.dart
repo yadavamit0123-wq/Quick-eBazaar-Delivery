@@ -1,41 +1,37 @@
-import 'package:get/get.dart';
-
 class Dimensions {
-  static  double fontSizeExtraSmall = Get.context!.width <= 400 ? 10.0: 10.0;
-  static  double fontSizeSmall = Get.context!.width <= 400 ? 12 : 12.0;
-  static  double fontSizeDefault = Get.context!.width <= 400 ? 14 : 14.0;
-  static  double fontSizeLarge =Get.context!.width <= 400 ? 14 : 16.0;
-  static  double fontSizeExtraLarge = Get.context!.width <= 400 ? 16 : 18.0;
-  static  double fontSizeHeading = Get.context!.width <= 400 ? 18 : 22.0;
-  static  double fontSizeOverLarge = Get.context!.width <= 400 ? 20 : 24.0;
-  static  double fontSizeHeadingLarge = Get.context!.width <= 400 ? 24: 30.0;
+  static const double fontSizeExtraSmall = 10.0;
+  static const double fontSizeSmall = 12.0;
+  static const double fontSizeDefault = 14.0;
+  static const double fontSizeLarge = 16.0;
+  static const double fontSizeExtraLarge = 18.0;
+  static const double fontSizeHeading = 22.0;
+  static const double fontSizeOverLarge = 24.0;
+  static const double fontSizeHeadingLarge = 30.0;
 
-  static  double paddingSizeExtraSmall = Get.context!.width <= 400 ? 3 : 5.0;
-  static  double paddingSizeMin = Get.context!.width <= 400 ? 5 : 7.0;
-  static  double paddingSizeSmall = Get.context!.width <= 400 ? 8: 10.0;
-  static  double radiusSmall = Get.context!.width <= 400 ? 8 : 10.0;
-  static  double paddingSizeChat =Get.context!.width <= 400 ? 10 : 12.0;
-  static  double paddingSizeDefault = Get.context!.width <= 400 ? 12 : 15.0;
-  static  double rememberMeSizeDefault = Get.context!.width <= 400 ? 15: 18.0;
-  static  double paddingSizeLarge = Get.context!.width <= 400 ? 17: 20.0;
-  static  double paddingSizeExtraLarge = Get.context!.width <= 400 ? 21: 25.0;
-  static  double paddingSizeOverLarge = Get.context!.width <= 400 ? 25: 30.0;
-  static  double topSpace = Get.context!.width <= 400 ? 35: 40.0;
-  static  double loginSpace = Get.context!.width <= 400 ? 30 : 35.0;
+  static const double paddingSizeExtraSmall = 5.0;
+  static const double paddingSizeMin = 7.0;
+  static const double paddingSizeSmall = 10.0;
+  static const double radiusSmall = 10.0;
+  static const double paddingSizeChat = 12.0;
+  static const double paddingSizeDefault = 15.0;
+  static const double rememberMeSizeDefault = 18.0;
+  static const double paddingSizeLarge = 20.0;
+  static const double paddingSizeExtraLarge = 25.0;
+  static const double paddingSizeOverLarge = 30.0;
+  static const double topSpace = 40.0;
+  static const double loginSpace = 35.0;
 
+  static const double flagSize = 34.0;
+  static const double searchRadius = 37.0;
+  static const double productImageSizeOrderDetails = 70.0;
+  static const double profileImageSize = 50.0;
+  static const double menuProfileImageSize = 100.0;
+  static const double splashLogoWidth = 150.0;
 
-  static  double flagSize = Get.context!.width <= 400 ? 25 : 34.0;
-  static  double searchRadius = Get.context!.width <= 400 ? 28 : 37.0;
-  static  double productImageSizeOrderDetails =Get.context!.width <= 400 ? 50 : 70.0;
-  static  double profileImageSize = Get.context!.width <= 400 ? 35: 50.0;
-  static  double menuProfileImageSize = Get.context!.width <= 400 ? 80 : 100.0;
-  static  double splashLogoWidth = Get.context!.width <= 400 ? 120 : 150.0;
+  static const double loginColor = 140.0;
+  static const double skipSpace = 100.0;
 
-  static  double loginColor =Get.context!.width <= 400 ? 140 : 140.0;
-  static  double skipSpace = Get.context!.width <= 400 ? 80 : 100.0;
-
-  static  double dashboardCardHeight =Get.context!.width <= 400 ? 200 : 250.0;
-
+  static const double dashboardCardHeight = 250.0;
 
   static const double iconSizeSmall = 3.0;
   static const double iconSizeMedium = 15.0;
@@ -53,5 +49,4 @@ class Dimensions {
   static const double radiusExtraLarge = 20.0;
 
   static const double chatProfileSize = 45.0;
-
 }
